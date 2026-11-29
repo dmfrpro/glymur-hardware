@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: CC0-1.0
+# OV02C10 BLC target is 64 on 10-bit RAW (64 << 6 = 4096 in libcamera's 16-bit scale).
+# libcamera has no sensor properties for the OV02C10 and guesses the black level
+# from the darkest pixels, so the picture comes out grey without BlackLevel above.
+# The identity colour matrix turns on the colour stage so that the Saturation
+# control takes effect. Adapted from omacom/omarchy-pkgs.
+%YAML 1.1
+---
+version: 1
+algorithms:
+  - BlackLevel:
+      blackLevel: 4096
+  - Ccm:
+      ccms:
+        - ct: 6500
+          ccm: [ 1, 0, 0,
+                 0, 1, 0,
+                 0, 0, 1 ]
+  - Awb:
+  - Adjust:
+  - Agc:
+...

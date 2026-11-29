@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: MIT
+
+{
+  imports = [
+    ./audio.nix
+    ./camera.nix
+    ./firmware.nix
+    ./initrd.nix
+    ./kernel.nix
+    ./misc.nix
+    ./power.nix
+  ];
+}

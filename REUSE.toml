@@ -1,0 +1,15 @@
+version = 1
+SPDX-PackageName = "glymur-hardware"
+SPDX-PackageDownloadLocation = "https://github.com/dmfrpro/glymur-hardware"
+
+[[annotations]]
+path = "flake.lock"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 dmfrpro"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "dev/flake.lock"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 dmfrpro"
+SPDX-License-Identifier = "MIT"
