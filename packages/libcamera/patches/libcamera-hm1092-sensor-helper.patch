@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: MIT
+
+--- a/src/ipa/libipa/camera_sensor_helper.cpp
++++ b/src/ipa/libipa/camera_sensor_helper.cpp
+@@ -520,6 +520,26 @@ public:
+ };
+ REGISTER_CAMERA_SENSOR_HELPER("gc08a3", CameraSensorHelperGc08a3)
+
++class CameraSensorHelperHm1092 : public CameraSensorHelper
++{
++public:
++	CameraSensorHelperHm1092()
++	{
++		blackLevel_ = 2048;
++	}
++
++	uint32_t gainCode(double gain) const override
++	{
++		return static_cast<uint32_t>(gain);
++	}
++
++	double gain(uint32_t gainCode) const override
++	{
++		return gainCode;
++	}
++};
++REGISTER_CAMERA_SENSOR_HELPER("hm1092", CameraSensorHelperHm1092)
++
+ class CameraSensorHelperHm1246 : public CameraSensorHelper
+ {
+ public:

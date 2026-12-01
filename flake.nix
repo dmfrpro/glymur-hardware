@@ -22,6 +22,9 @@
           linux-firmware = prev.callPackage ./packages/linux-firmware/package.nix {
             inherit (prev) linux-firmware fetchFromGitLab;
           };
+          libcamera = prev.callPackage ./packages/libcamera/package.nix {
+            inherit (prev) libcamera fetchpatch;
+          };
           # nixpkgs gates v4l2-relayd to x86_64, but it is plain C and works on
           # aarch64. Upstreamable fix.
           v4l2-relayd = prev.v4l2-relayd.overrideAttrs (old: {
@@ -59,7 +62,6 @@
         inherit (pkgs)
           linux-firmware
           zenbook-ux3607oa-firmware
-          zenbook-ux3607oa-libcamera
           zenbook-ux3607oa-support
           ;
       };

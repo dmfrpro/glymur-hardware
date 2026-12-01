@@ -43,10 +43,6 @@ in
     after = [ "systemd-modules-load.service" ];
     unitConfig.ConditionFirmware = "|device-tree-compatible(asus,zenbook-a16-ux3607oa)";
     environment = {
-      LIBCAMERA_IPA_CONFIG_PATH = lib.concatStringsSep ":" [
-        "${pkgs.zenbook-ux3607oa-libcamera}/share/libcamera/ipa"
-        "${pkgs.libcamera}/share/libcamera/ipa"
-      ];
       # GStreamer core plugins (coreelements: queue, capsfilter, ...) must be
       # on the path too: GST_PLUGIN_SYSTEM_PATH_1_0 replaces the default.
       GST_PLUGIN_SYSTEM_PATH_1_0 = lib.makeSearchPathOutput "lib" "lib/gstreamer-1.0" [

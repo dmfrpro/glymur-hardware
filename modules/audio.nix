@@ -4,7 +4,6 @@
 { pkgs, ... }:
 let
   ucmPath = "${pkgs.zenbook-ux3607oa-support}/share/alsa/ucm2";
-  libcameraIpaPath = "${pkgs.zenbook-ux3607oa-libcamera}/share/libcamera/ipa:${pkgs.libcamera}/share/libcamera/ipa";
   ucmInit = pkgs.writeText "zenbook-ux3607oa-ucm-init" ''
     set _verb HiFi
     set _enadev Speaker
@@ -14,16 +13,10 @@ in
 {
   environment = {
     systemPackages = [ pkgs.alsa-utils ];
-    sessionVariables = {
-      ALSA_CONFIG_UCM2 = ucmPath;
-      LIBCAMERA_IPA_CONFIG_PATH = libcameraIpaPath;
-    };
+    sessionVariables.ALSA_CONFIG_UCM2 = ucmPath;
   };
 
-  systemd.globalEnvironment = {
-    ALSA_CONFIG_UCM2 = ucmPath;
-    LIBCAMERA_IPA_CONFIG_PATH = libcameraIpaPath;
-  };
+  systemd.globalEnvironment.ALSA_CONFIG_UCM2 = ucmPath;
 
   systemd.user.services.pipewire.serviceConfig.ExecStartPre =
     "${pkgs.alsa-utils}/bin/alsaucm -c hw:0 -b ${ucmInit}";
