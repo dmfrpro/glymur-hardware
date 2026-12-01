@@ -40,6 +40,8 @@
           pkg:
           builtins.elem (nixpkgs.lib.getName pkg) [
             "linux-firmware"
+            "zenbook-ux3607oa-oem-firmware"
+            "zenbook-ux3607oa-ath12k-firmware"
             "zenbook-ux3607oa-firmware"
           ];
       };
@@ -60,6 +62,11 @@
       packages.${system} = {
         glymur-linux = pkgs.glymur-linux.kernel;
         inherit (pkgs)
+          audioreach-topology
+          qca-swiss-army-knife
+          zenbook-ux3607oa-oem-firmware
+          zenbook-ux3607oa-ath12k-firmware
+          zenbook-ux3607oa-audioreach-topology
           zenbook-ux3607oa-firmware
           zenbook-ux3607oa-support
           ;
