@@ -68,7 +68,7 @@
           zenbook-ux3607oa-ath12k-firmware
           zenbook-ux3607oa-audioreach-topology
           zenbook-ux3607oa-firmware
-          zenbook-ux3607oa-support
+          zenbook-ux3607oa-sleep
           ;
       };
 

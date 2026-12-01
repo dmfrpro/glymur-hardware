@@ -7,6 +7,13 @@
 
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
+
+  services.udev.extraRules = ''
+    ACTION=="add|bind", SUBSYSTEM=="platform", ENV{OF_COMPATIBLE_0}=="qcom,soundwire-v3.1.0", \
+      KERNEL=="6c80000.soundwire|6ca0000.soundwire", \
+      ATTR{[dmi/id]board_name}=="UX3607OA", ATTR{power/control}="on"
+  '';
+
   services.pipewire = {
     enable = true;
     alsa.enable = true;

@@ -23,6 +23,10 @@ in
   services.udev.extraRules = ''
     SUBSYSTEM=="dma_heap", GROUP="video", MODE="0660", TAG+="uaccess"
     KERNEL=="udmabuf", GROUP="video", MODE="0660", TAG+="uaccess"
+
+    ACTION=="add", SUBSYSTEM=="leds", KERNEL=="asus::kbd_backlight", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/leds/%k/brightness", RUN+="${pkgs.coreutils}/bin/chmod g+w /sys/class/leds/%k/brightness"
+    ACTION=="add", SUBSYSTEM=="leds", KERNEL=="orange:micmute", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/leds/%k/brightness", RUN+="${pkgs.coreutils}/bin/chmod g+w /sys/class/leds/%k/brightness"
+    ACTION=="add", SUBSYSTEM=="leds", KERNEL=="ir:flash*", ATTR{brightness}="0", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/leds/%k/brightness", RUN+="${pkgs.coreutils}/bin/chmod g+w /sys/class/leds/%k/brightness"
   '';
 
   services.v4l2-relayd.instances.zenbook = {
@@ -39,9 +43,14 @@ in
     output.format = "NV12";
   };
 
-  # Give the OV02C10 a fixed digital gain so indoor picture is not dark.
   systemd.services.v4l2-relayd-zenbook.preStart = lib.mkAfter ''
-    ${pkgs.zenbook-ux3607oa-support}/bin/zenbook-ux3607oa-camera-gain 2048
+    for name in /sys/class/video4linux/v4l-subdev*/name; do
+      if ${pkgs.gnugrep}/bin/grep -qs '^ov02c10 ' "$name"; then
+        dev=''${name%/name}
+        dev=''${dev##*/}
+        ${pkgs.v4l-utils}/bin/v4l2-ctl -d "/dev/$dev" -c digital_gain=2048
+      fi
+    done
   '';
 
   # The relay owns the front camera and the IR sensor is not user-facing, so
