@@ -16,5 +16,7 @@
     "qcom/glymur/ASUSTeK/UX3607OA/adsp_dtbs.elf"
     "qcom/glymur/ASUSTeK/UX3607OA/adspr.jsn"
     "qcom/glymur/ASUSTeK/UX3607OA/adspua.jsn"
+    "qcom/glymur/ASUSTeK/UX3607OA/qccdsp8480.mbn"
+    "qcom/glymur/ASUSTeK/UX3607OA/cdsp_dtbs.elf"
   ];
 }
