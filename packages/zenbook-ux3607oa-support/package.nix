@@ -3,58 +3,23 @@
 
 {
   lib,
-  fetchFromGitHub,
+  stdenvNoCC,
   makeWrapper,
-  alsa-ucm-conf,
   coreutils,
   gawk,
   util-linux,
   v4l-utils,
 }:
 
-alsa-ucm-conf.overrideAttrs (old: {
+stdenvNoCC.mkDerivation {
   pname = "zenbook-ux3607oa-support";
   version = "0-unstable-2026-11-28";
 
-  src = fetchFromGitHub {
-    owner = "alsa-project";
-    repo = "alsa-ucm-conf";
-    rev = "29b8a4fa1d2711899bfa967060dfba9c47139783";
-    hash = "sha256-T54dgW2+r6IdACXU140BUzv+3YgNs4Rmgj5LkI5Ndag=";
-  };
+  dontUnpack = true;
 
-  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
+  nativeBuildInputs = [ makeWrapper ];
 
-  postPatch = (old.postPatch or "") + ''
-    substituteInPlace ucm2/Qualcomm/glymur/ZenbookA16-HiFi.conf \
-      --replace-fail 'Format S32_LE' 'Format S16_LE'
-  '';
-
-  # Tweak files adapted from omacom/omarchy-pkgs (MIT, SPDX headers in-tree).
-  postInstall = (old.postInstall or "") + ''
-    install -Dm644 ${./HiFi.conf} \
-      "$out/share/alsa/ucm2/Qualcomm/zenbook-ux3607oa/HiFi.conf"
-    install -Dm644 ${./ucm.conf} \
-      "$out/share/alsa/ucm2/conf.d/glymur/glymur.conf"
-
-    for name in \
-        GLYMUR-A16.conf \
-        GLYMUR-ASUS-Zenbook-A16-UX3607O.conf \
-        GLYMUR-ASUS-Zenbook-A16-UX3607OA.conf \
-        ASUSTeKCOMPUTERINC.-ZenbookA16UX3607OA-1.0-UX3607OA.conf
-    do
-        ln -sfn glymur.conf "$out/share/alsa/ucm2/conf.d/glymur/$name"
-    done
-
-    for name in \
-        GLYMURASUSZenbo.conf \
-        GLYMUR-ASUS-Zenbook-A16-UX3607O.conf \
-        GLYMUR-ASUS-Zenbook-A16-UX3607OA.conf
-    do
-        install -d "$out/share/alsa/ucm2/conf.d/GLYMURASUSZenbo"
-        ln -sfn ../glymur/glymur.conf "$out/share/alsa/ucm2/conf.d/GLYMURASUSZenbo/$name"
-    done
-
+  installPhase = ''
     install -Dm755 ${./zenbook-ux3607oa-sleep} \
       "$out/bin/zenbook-ux3607oa-sleep"
     patchShebangs "$out/bin/zenbook-ux3607oa-sleep"
@@ -94,4 +59,4 @@ alsa-ucm-conf.overrideAttrs (old: {
       --replace-fail /bin/chmod ${coreutils}/bin/chmod \
       --replace-fail /usr/bin/v4l2-ctl ${v4l-utils}/bin/v4l2-ctl
   '';
-})
+}

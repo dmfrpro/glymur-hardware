@@ -2,24 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 { pkgs, ... }:
-let
-  ucmPath = "${pkgs.zenbook-ux3607oa-support}/share/alsa/ucm2";
-  ucmInit = pkgs.writeText "zenbook-ux3607oa-ucm-init" ''
-    set _verb HiFi
-    set _enadev Speaker
-    set _enadev Mic
-  '';
-in
 {
-  environment = {
-    systemPackages = [ pkgs.alsa-utils ];
-    sessionVariables.ALSA_CONFIG_UCM2 = ucmPath;
-  };
-
-  systemd.globalEnvironment.ALSA_CONFIG_UCM2 = ucmPath;
-
-  systemd.user.services.pipewire.serviceConfig.ExecStartPre =
-    "${pkgs.alsa-utils}/bin/alsaucm -c hw:0 -b ${ucmInit}";
+  environment.systemPackages = [ pkgs.alsa-utils ];
 
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
@@ -30,11 +14,13 @@ in
     pulse.enable = true;
     wireplumber = {
       enable = true;
-      extraConfig."51-a16-ucm" = {
+      extraConfig."51-a16-audio" = {
         "monitor.alsa.rules" = [
           {
             matches = [
-              { "api.alsa.card.name" = "~GLYMUR.*"; }
+              {
+                "api.alsa.card.longname" = "ASUSTeKCOMPUTERINC.-ZenbookA16UX3607OA-1.0-UX3607OA";
+              }
             ];
             actions."update-props" = {
               "api.alsa.use-acp" = false;
@@ -62,14 +48,6 @@ in
             ];
             actions."update-props" = {
               "session.suspend-timeout-seconds" = 1;
-            };
-          }
-          {
-            matches = [
-              { "node.name" = "~alsa_input.platform-sound.*"; }
-            ];
-            actions."update-props" = {
-              "session.suspend-timeout-seconds" = 5;
             };
           }
         ];

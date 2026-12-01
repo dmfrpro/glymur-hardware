@@ -19,6 +19,9 @@
         in
         packages
         // {
+          alsa-ucm-conf = prev.callPackage ./packages/alsa-ucm-conf/package.nix {
+            inherit (prev) alsa-ucm-conf fetchFromGitHub fetchpatch;
+          };
           libcamera = prev.callPackage ./packages/libcamera/package.nix {
             inherit (prev) libcamera fetchpatch;
           };
