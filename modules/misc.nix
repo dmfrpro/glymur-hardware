@@ -3,10 +3,6 @@
 
 { lib, ... }:
 {
-  nixpkgs.hostPlatform = "aarch64-linux";
-
-  hardware.bluetooth.enable = true;
-
   hardware.deviceTree = {
     enable = true;
     name = "qcom/glymur-asus-zenbook-a16-ux3607oa.dtb";

@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: MIT
 
 {
-  config,
   lib,
   pkgs,
   ...
@@ -16,10 +15,6 @@ let
     + "! videoconvert n-threads=4";
 in
 {
-  users.groups.video.members = lib.attrNames (
-    lib.filterAttrs (_: user: user.isNormalUser) config.users.users
-  );
-
   services.udev.extraRules = ''
     SUBSYSTEM=="dma_heap", GROUP="video", MODE="0660", TAG+="uaccess"
     KERNEL=="udmabuf", GROUP="video", MODE="0660", TAG+="uaccess"
