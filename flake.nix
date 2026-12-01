@@ -19,9 +19,6 @@
         in
         packages
         // {
-          linux-firmware = prev.callPackage ./packages/linux-firmware/package.nix {
-            inherit (prev) linux-firmware fetchFromGitLab;
-          };
           libcamera = prev.callPackage ./packages/libcamera/package.nix {
             inherit (prev) libcamera fetchpatch;
           };
@@ -60,7 +57,6 @@
       packages.${system} = {
         glymur-linux = pkgs.glymur-linux.kernel;
         inherit (pkgs)
-          linux-firmware
           zenbook-ux3607oa-firmware
           zenbook-ux3607oa-support
           ;
