@@ -22,16 +22,18 @@
           alsa-ucm-conf = prev.callPackage ./packages/alsa-ucm-conf/package.nix {
             inherit (prev) alsa-ucm-conf fetchFromGitHub fetchpatch;
           };
+          audioreach-topology = prev.audioreach-topology.overrideAttrs (_: {
+            version = "1.0.6-unstable-2026-11-27";
+            src = prev.fetchFromGitHub {
+              owner = "linux-msm";
+              repo = "audioreach-topology";
+              rev = "592149f12d1606ba905f4a70dfa4d436c3aac160";
+              hash = "sha256-f/rrJoKN2KwghDSxEyI1IkZjsrXikGi0nv7EXepYa8o=";
+            };
+          });
           libcamera = prev.callPackage ./packages/libcamera/package.nix {
             inherit (prev) libcamera fetchpatch;
           };
-          # nixpkgs gates v4l2-relayd to x86_64, but it is plain C and works on
-          # aarch64. Upstreamable fix.
-          v4l2-relayd = prev.v4l2-relayd.overrideAttrs (old: {
-            meta = old.meta // {
-              platforms = prev.lib.platforms.linux;
-            };
-          });
         };
       pkgs = import nixpkgs {
         inherit system;
