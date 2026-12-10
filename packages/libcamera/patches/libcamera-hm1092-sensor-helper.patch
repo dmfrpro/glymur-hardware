@@ -3,7 +3,7 @@
 
 --- a/src/ipa/libipa/camera_sensor_helper.cpp
 +++ b/src/ipa/libipa/camera_sensor_helper.cpp
-@@ -520,6 +520,26 @@ public:
+@@ -520,6 +520,38 @@ public:
  };
  REGISTER_CAMERA_SENSOR_HELPER("gc08a3", CameraSensorHelperGc08a3)
 
@@ -12,18 +12,30 @@
 +public:
 +	CameraSensorHelperHm1092()
 +	{
++		/* From dark frame measurement: 32 at 10bits. */
 +		blackLevel_ = 2048;
 +	}
 +
 +	uint32_t gainCode(double gain) const override
 +	{
-+		return static_cast<uint32_t>(gain);
++		gain = std::clamp(gain, 1.0, 124.0);
++		unsigned int coarse = std::log2(gain);
++		unsigned int fine = (gain / (1 << coarse) - 1) * kStep_;
++
++		return (coarse << 4) | fine;
 +	}
 +
 +	double gain(uint32_t gainCode) const override
 +	{
-+		return gainCode;
++		gainCode = std::min(gainCode, 0x6fu);
++		unsigned int coarse = gainCode >> 4;
++		unsigned int fine = gainCode & 0xf;
++
++		return (1 << coarse) * (1 + fine / kStep_);
 +	}
++
++private:
++	static constexpr double kStep_ = 16;
 +};
 +REGISTER_CAMERA_SENSOR_HELPER("hm1092", CameraSensorHelperHm1092)
 +
