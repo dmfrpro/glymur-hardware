@@ -13,3 +13,17 @@ path = "dev/flake.lock"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 dmfrpro"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "packages/alsa-ucm-conf/GLYMUR-ASUS-Zenbook-A16-UX3607OA-HiFi.conf"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "David Heinemeier Hansson"
+SPDX-License-Identifier = "MIT"
+SPDX-Comment = "Vendored from omacom/omarchy-pkgs at d91f16c379f1c7346ce3e368e2ef9a33f5d0299a."
+
+[[annotations]]
+path = "modules/audio.nix"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "David Heinemeier Hansson"
+SPDX-License-Identifier = "MIT"
+SPDX-Comment = "Contains A16 node naming and suspend rules from omacom/omarchy-pkgs at e6f25e1ffb495f17392e49177ff84937e58c3aa1."

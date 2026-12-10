@@ -20,7 +20,7 @@
         packages
         // {
           alsa-ucm-conf = prev.callPackage ./packages/alsa-ucm-conf/package.nix {
-            inherit (prev) alsa-ucm-conf fetchFromGitHub fetchpatch;
+            inherit (prev) alsa-ucm-conf fetchFromGitHub;
           };
           audioreach-topology = prev.audioreach-topology.overrideAttrs (_: {
             version = "1.0.6-unstable-2026-11-27";
