@@ -8,12 +8,12 @@
 }:
 
 let
-  version = "7.3.6";
+  version = "7.4.0-rc4";
   src = fetchFromGitHub {
     owner = "dmfrpro";
     repo = "glymur-linux";
-    rev = "81c104c119a3bc1a0ec8ae6c55cd35a3354c4b12";
-    hash = "sha256-pEK+stR1M81YwyYlb+oYuMl+KvO4FGrytqmYvNKeBDQ=";
+    rev = "48a938f33c646ce46fef3d005a1009f81a76e15a";
+    hash = "sha256-lJa7rc02fLZODknj702lpsOzJQ/uwjqqIJENS/xtaVE=";
   };
 
   kernel = linuxKernel.buildLinux {
@@ -78,7 +78,7 @@ let
     '';
 
     extraMeta = {
-      description = "Linux 7.3.6 with the Zenbook A16 Glymur patch series";
+      description = "Linux 7.4.0-rc4 (next-20261127) with the Zenbook A16 Glymur patch series";
       platforms = [ "aarch64-linux" ];
     };
   };

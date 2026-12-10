@@ -24,7 +24,7 @@
       ATTR{power/control}="auto", ATTR{power/autosuspend_delay_ms}="200"
     ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="xhci-hcd", \
       ATTR{power/control}="auto"
-    ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="qcom-qmp-combo-phy|qcom-qmp-usb-phy", \
+    ACTION=="add|bind|change", SUBSYSTEM=="platform", DRIVER=="qcom-qmp-usb-phy", \
       ATTR{power/control}="auto"
 
     ACTION=="add|change", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0329", \
