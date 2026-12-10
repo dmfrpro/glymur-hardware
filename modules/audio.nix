@@ -1,7 +1,13 @@
 # SPDX-FileCopyrightText: 2026 dmfrpro
 # SPDX-License-Identifier: MIT
 
-_: {
+{ pkgs, ... }:
+{
+  # AudioReach can miss its boot-time initialization command. Select the UCM
+  # verb before WirePlumber probes the PCMs; otherwise every open fails EINVAL.
+  systemd.user.services.wireplumber.serviceConfig.ExecStartPre =
+    "${pkgs.alsa-utils}/bin/alsaucm -c hw:0 set _verb HiFi";
+
   services.udev.extraRules = ''
     ACTION=="add|bind", SUBSYSTEM=="platform", ENV{OF_COMPATIBLE_0}=="qcom,soundwire-v3.1.0", \
       KERNEL=="6c80000.soundwire|6ca0000.soundwire", \
