@@ -10,5 +10,6 @@
     ./kernel.nix
     ./misc.nix
     ./power.nix
+    ./video.nix
   ];
 }

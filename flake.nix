@@ -63,9 +63,13 @@
 
       packages.${system} = {
         glymur-linux = pkgs.glymur-linux.kernel;
+        qcom-va-driver-with-hardware-tests = pkgs.callPackage ./packages/qcom-va-driver/package.nix {
+          withHardwareTests = true;
+        };
         inherit (pkgs)
           audioreach-topology
           qca-swiss-army-knife
+          qcom-va-driver
           zenbook-ux3607oa-oem-firmware
           zenbook-ux3607oa-ath12k-firmware
           zenbook-ux3607oa-audioreach-topology

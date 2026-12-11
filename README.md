@@ -26,6 +26,16 @@ Add the flake input:
 }
 ```
 
+## Optional video acceleration
+
+Enable the experimental Qualcomm Iris VA-API driver in your NixOS configuration:
+
+```nix
+hardware.asus-zenbook-a16.videoAcceleration.enable = true;
+```
+
+This registers `qcom-va-driver` with the graphics driver lookup path and enables GStreamer's VA elements. Codec availability depends on the Iris firmware. CDSP video processing is disabled; GPU copy and Vulkan video processing are included.
+
 ## Credits
 
 - [FixItFoundry/zenbook-a16-linux](https://github.com/FixItFoundry/zenbook-a16-linux)
