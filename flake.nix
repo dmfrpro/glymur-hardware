@@ -67,6 +67,7 @@
         };
         inherit (pkgs)
           audioreach-topology
+          debugcc
           qca-swiss-army-knife
           qcom-va-driver
           zenbook-ux3607oa-soc-package
