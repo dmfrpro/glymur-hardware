@@ -43,6 +43,7 @@
           builtins.elem (nixpkgs.lib.getName pkg) [
             "linux-firmware"
             "zenbook-ux3607oa-oem-firmware"
+            "zenbook-ux3607oa-hexagon-dsp"
             "zenbook-ux3607oa-firmware"
           ];
       };
@@ -72,6 +73,7 @@
           libqcnpuperf
           qca-swiss-army-knife
           qcom-va-driver
+          zenbook-ux3607oa-hexagon-dsp
           zenbook-ux3607oa-soc-package
           zenbook-ux3607oa-oem-firmware
           zenbook-ux3607oa-audioreach-topology
