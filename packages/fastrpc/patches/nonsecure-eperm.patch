@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Burke Cates
+# SPDX-License-Identifier: BSD-3-Clause
+
+A devices cgroup can deny the secure node with EPERM even when Unix
+permissions permit access. Still try the unprivileged interface.
+
+--- a/src/fastrpc_apps_user.c
++++ b/src/fastrpc_apps_user.c
+@@ -3638,7 +3638,8 @@ int open_device_node(int domain_id) {
+            __func__, secure_dev, dev, domain_id, sess_id);
+     }
+-    if ((dev < 0) && ((errno == ENOENT) || (errno == EACCES))) {
++    if ((dev < 0) &&
++        ((errno == ENOENT) || (errno == EACCES) || (errno == EPERM))) {
+       FARF(RUNTIME_RPC_HIGH,
+            "Device node %s open failed for domain %d (errno %s),"
+            "falling back to node %s \n",

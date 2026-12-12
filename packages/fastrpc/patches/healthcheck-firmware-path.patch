@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: BSD-3-Clause
+
+Allow healthcheck to use an uncompressed firmware directory supplied by
+FASTRPC_FIRMWARE_PATH. This supports NixOS, where /lib/firmware is absent and
+the kernel firmware view may contain compressed files.
+
+--- a/test/fastrpc_healthcheck.c
++++ b/test/fastrpc_healthcheck.c
+@@ -42,7 +42,13 @@
+ #else
+ #define FW_BASE_PATH "/lib/firmware/"
+ #endif
+ 
++static const char* firmware_base_path(void)
++{
++    const char* path = getenv("FASTRPC_FIRMWARE_PATH");
++    return path && *path ? path : FW_BASE_PATH;
++}
++
+ #ifdef PARSE_YAML
+ static char* cached_dsp_library_path = NULL;
+ #endif
+@@ -112,6 +118,5 @@ static bool get_remoteproc_firmware_path(
+     if (read_text(sysfs_path, fw_rel, sizeof(fw_rel)) < 0)
+         return false;
+ 
+-    int n = snprintf(out, out_sz, FW_BASE_PATH "%s", fw_rel);
+-    return n >= 0 && (size_t)n < out_sz;
++    return join2(out, out_sz, firmware_base_path(), fw_rel);
+ }
+@@ -459 +464 @@ static bool find_android_fw_build_id(
+-    DIR* dir = opendir(FW_BASE_PATH);
++    DIR* dir = opendir(firmware_base_path());
+@@ -482 +487 @@ static bool find_android_fw_build_id(
+-                   FW_BASE_PATH, de->d_name))
++                   firmware_base_path(), de->d_name))
+@@ -1055 +1060 @@ int main(int argc, char** argv) {
+-    char base_fw_path[PATH_MAX] = FW_BASE_PATH;
++    const char* base_fw_path = firmware_base_path();
