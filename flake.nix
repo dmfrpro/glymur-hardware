@@ -69,6 +69,7 @@
           audioreach-topology
           debugcc
           fastrpc
+          libqcnpuperf
           qca-swiss-army-knife
           qcom-va-driver
           zenbook-ux3607oa-soc-package
