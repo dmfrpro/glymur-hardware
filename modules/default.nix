@@ -5,6 +5,7 @@
   imports = [
     ./audio.nix
     ./camera.nix
+    ./fastrpc.nix
     ./firmware.nix
     ./initrd.nix
     ./kernel.nix
