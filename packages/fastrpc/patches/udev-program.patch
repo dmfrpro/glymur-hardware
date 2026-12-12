@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: BSD-3-Clause
+
+Escape shell expansion characters so udev does not interpret them as its own
+substitutions. udev converts $$ and %% back to literal $ and % before invoking
+/bin/sh.
+
+--- a/files/60-fastrpc.rules
++++ b/files/60-fastrpc.rules
+@@ -25 +25 @@
+-ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp[1-9]",         OWNER="root", GROUP="fastrpc", MODE="0640", TAG+="systemd", PROGRAM=="/bin/sh -c 'n=${1#fastrpc-}; echo ${n%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="adsprpcd@%c.service", ENV{SYSTEMD_WANTS}+="adsprpcd_audiopd@%c.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp[1-9]",         OWNER="root", GROUP="fastrpc", MODE="0640", TAG+="systemd", PROGRAM=="/bin/sh -c 'n=$${1#fastrpc-}; echo $${n%%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="adsprpcd@%c.service", ENV{SYSTEMD_WANTS}+="adsprpcd_audiopd@%c.service"
+@@ -26 +26 @@
+-ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp[1-9]-secure",  TAG+="systemd", PROGRAM=="/bin/sh -c 'n=${1#fastrpc-}; echo ${n%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="adsprpcd@%c.service", ENV{SYSTEMD_WANTS}+="adsprpcd_audiopd@%c.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-adsp[1-9]-secure",  TAG+="systemd", PROGRAM=="/bin/sh -c 'n=$${1#fastrpc-}; echo $${n%%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="adsprpcd@%c.service", ENV{SYSTEMD_WANTS}+="adsprpcd_audiopd@%c.service"
+@@ -34 +34 @@
+-ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-cdsp[2-9]",        OWNER="root", GROUP="fastrpc", MODE="0640", TAG+="systemd", PROGRAM=="/bin/sh -c 'n=${1#fastrpc-}; echo ${n%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="cdsprpcd@%c.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-cdsp[2-9]",        OWNER="root", GROUP="fastrpc", MODE="0640", TAG+="systemd", PROGRAM=="/bin/sh -c 'n=$${1#fastrpc-}; echo $${n%%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="cdsprpcd@%c.service"
+@@ -35 +35 @@
+-ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-cdsp[2-9]-secure", TAG+="systemd", PROGRAM=="/bin/sh -c 'n=${1#fastrpc-}; echo ${n%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="cdsprpcd@%c.service"
++ACTION=="add", SUBSYSTEM=="misc", KERNEL=="fastrpc-cdsp[2-9]-secure", TAG+="systemd", PROGRAM=="/bin/sh -c 'n=$${1#fastrpc-}; echo $${n%%-secure}' -- %k", ENV{SYSTEMD_WANTS}+="cdsprpcd@%c.service"
