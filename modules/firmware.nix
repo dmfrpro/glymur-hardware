@@ -8,6 +8,7 @@
 
   boot.initrd.extraFirmwarePaths = [
     "ath12k/QCC2072/hw1.0/Notice.txt"
+    "ath12k/QCC2072/hw1.0/board.bin"
     "ath12k/QCC2072/hw1.0/board-2.bin"
     "ath12k/QCC2072/hw1.0/firmware-2.bin"
     "qcom/glymur/GLYMUR-ASUS-Zenbook-A16-UX3607OA-tplg.bin"

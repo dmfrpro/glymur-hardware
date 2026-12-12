@@ -6,11 +6,10 @@
   runCommand,
   linux-firmware,
   zenbook-ux3607oa-oem-firmware,
-  zenbook-ux3607oa-ath12k-firmware,
   zenbook-ux3607oa-audioreach-topology,
 }:
 
-runCommand "zenbook-ux3607oa-firmware-1.312.4500.0"
+runCommand "zenbook-ux3607oa-firmware-1.314.4500.0"
   {
     meta = {
       description = "Linux firmware with ASUS Zenbook A16 UX3607OA support";
@@ -26,7 +25,6 @@ runCommand "zenbook-ux3607oa-firmware-1.312.4500.0"
     for package in ${
       lib.escapeShellArgs [
         zenbook-ux3607oa-oem-firmware
-        zenbook-ux3607oa-ath12k-firmware
         zenbook-ux3607oa-audioreach-topology
       ]
     }; do

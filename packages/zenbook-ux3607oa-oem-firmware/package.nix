@@ -4,17 +4,11 @@
 {
   lib,
   runCommand,
-  fetchurl,
+  zenbook-ux3607oa-soc-package,
   _7zz,
 }:
 
-let
-  socPackage = fetchurl {
-    url = "https://dlcdnets.asus.com/pub/ASUS/nb/Image/Driver/DriverPackage/50616/SOCPackage_forWebSite_Qualcomm_Z_V1.312.4500.0_50616.exe";
-    hash = "sha256-6PI4msXU39MKGoSB7DweKC8kuuoomEFDUdC26x+ooLM=";
-  };
-in
-runCommand "zenbook-ux3607oa-oem-firmware-1.312.4500.0"
+runCommand "zenbook-ux3607oa-oem-firmware-1.314.4500.0"
   {
     nativeBuildInputs = [ _7zz ];
 
@@ -25,7 +19,7 @@ runCommand "zenbook-ux3607oa-oem-firmware-1.312.4500.0"
     };
   }
   ''
-    7zz x -y ${socPackage} -o./bsp \
+    7zz x -y ${zenbook-ux3607oa-soc-package} -o./bsp \
       'QualcommBSP/WIFI_BT/qcwlancol8480/bdwlan_qcc2072_1p0_ncm820A.elf' \
       'QualcommBSP/WIFI_BT/qcbluetooth8480/clnbtfw10.tlv' \
       'QualcommBSP/WIFI_BT/qcbluetooth8480/clnbtnv10.*' \
@@ -64,5 +58,5 @@ runCommand "zenbook-ux3607oa-oem-firmware-1.312.4500.0"
       -t "$out/lib/firmware/qca"
     install -Dm0644 \
       ./bsp/QualcommBSP/WIFI_BT/qcwlancol8480/bdwlan_qcc2072_1p0_ncm820A.elf \
-      "$out/share/zenbook-ux3607oa-oem-firmware/bdwlan_qcc2072_1p0_ncm820A.elf"
+      "$out/lib/firmware/ath12k/QCC2072/hw1.0/board.bin"
   ''

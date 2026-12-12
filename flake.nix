@@ -43,7 +43,6 @@
           builtins.elem (nixpkgs.lib.getName pkg) [
             "linux-firmware"
             "zenbook-ux3607oa-oem-firmware"
-            "zenbook-ux3607oa-ath12k-firmware"
             "zenbook-ux3607oa-firmware"
           ];
       };
@@ -70,8 +69,8 @@
           audioreach-topology
           qca-swiss-army-knife
           qcom-va-driver
+          zenbook-ux3607oa-soc-package
           zenbook-ux3607oa-oem-firmware
-          zenbook-ux3607oa-ath12k-firmware
           zenbook-ux3607oa-audioreach-topology
           zenbook-ux3607oa-firmware
           zenbook-ux3607oa-sleep
