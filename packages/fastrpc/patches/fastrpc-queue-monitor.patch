@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Burke Cates
+# SPDX-License-Identifier: BSD-3-Clause
+
+Based on Derek Parks' synchronous-client workaround:
+https://github.com/qualcomm/fastrpc/issues/377#issuecomment-6448751906
+
+The matched ASUS Glymur 00304 shell requires method 9 to consume packets.
+Opt in only for synchronous clients with DSPQUEUE_QUEUE_MONITOR=1 and
+propagate invocation errors to the caller.
+
+--- a/inc/dspqueue_rpc.h
++++ b/inc/dspqueue_rpc.h
+@@ -70,6 +70,7 @@ __QAIC_HEADER_EXPORT AEEResult __QAIC_HEADER(dspqueue_rpc_is_imported)(remote_ha
+ __QAIC_HEADER_EXPORT AEEResult __QAIC_HEADER(dspqueue_rpc_wait_signal)(remote_handle64 _h, int32_t* signal) __QAIC_HEADER_ATTRIBUTE;
+ __QAIC_HEADER_EXPORT AEEResult __QAIC_HEADER(dspqueue_rpc_cancel_wait_signal)(remote_handle64 _h) __QAIC_HEADER_ATTRIBUTE;
+ __QAIC_HEADER_EXPORT AEEResult __QAIC_HEADER(dspqueue_rpc_signal)(remote_handle64 _h) __QAIC_HEADER_ATTRIBUTE;
++__QAIC_HEADER_EXPORT AEEResult __QAIC_HEADER(dspqueue_rpc_queue_monitor)(remote_handle64 _h, uint64_t queue_id, int32_t* num_read) __QAIC_HEADER_ATTRIBUTE;
+ #ifndef dspqueue_rpc_URI
+ #define dspqueue_rpc_URI "file:///libdspqueue_rpc_skel.so?dspqueue_rpc_skel_handle_invoke&_modver=1.0"
+ #endif /*dspqueue_rpc_URI*/
+--- a/src/dspqueue/dspqueue_rpc_stub.c
++++ b/src/dspqueue/dspqueue_rpc_stub.c
+@@ -527,6 +527,10 @@ __QAIC_STUB_EXPORT AEEResult __QAIC_STUB(dspqueue_rpc_is_imported)(remote_handle
+    uint32_t _mid = 5;
+    return _stub_method_3(_handle, _mid, (uint64_t*)&queue_id, (uint32_t*)imported);
+ }
++__QAIC_STUB_EXPORT AEEResult __QAIC_STUB(dspqueue_rpc_queue_monitor)(remote_handle64 _handle, uint64_t queue_id, int32_t* num_read) __QAIC_STUB_ATTRIBUTE {
++   uint32_t _mid = 9;
++   return _stub_method_3(_handle, _mid, (uint64_t*)&queue_id, (uint32_t*)num_read);
++}
+ static __inline int _stub_method_4(remote_handle64 _handle, uint32_t _mid, uint32_t _rout0[1]) {
+    int _numIn[1] = {0};
+    remote_arg _pra[1] = {0};
+--- a/src/dspqueue/dspqueue_cpu.c
++++ b/src/dspqueue/dspqueue_cpu.c
+@@ -1637,6 +1637,19 @@ static int packet_write(struct dspqueue *q, uint32_t flags,
+ 
+   pthread_mutex_unlock(&q->mutex);
+   locked = 0;
++
++  const char *queue_monitor = getenv("DSPQUEUE_QUEUE_MONITOR");
++  if (queue_monitor && strcmp(queue_monitor, "1") == 0) {
++    int32_t num_read = 0;
++    nErr = dspqueue_rpc_queue_monitor(dq->dsp_handle, q->dsp_id, &num_read);
++    if (nErr != AEE_SUCCESS) {
++      FARF(ERROR, "%s: queue_monitor failed: 0x%x", __func__, nErr);
++      /* The packet is already published: do not enter bail, which would
++       * undo references still owned by the queued packet. */
++      return nErr;
++    }
++  }
++
+   return 0;
+ 
+ bail:

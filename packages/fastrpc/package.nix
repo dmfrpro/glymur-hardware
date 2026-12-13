@@ -5,12 +5,14 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   autoreconfHook,
   pkg-config,
   acl,
   libbsd,
   libyaml,
   runtimeShell,
+  zenbook-ux3607oa-firmware,
   nix-update-script,
 }:
 
@@ -34,8 +36,17 @@ stdenv.mkDerivation (finalAttrs: {
     ./patches/nonsecure-eperm.patch
     ./patches/shell-library-path.patch
     ./patches/procbuf-library-path.patch
-    ./patches/healthcheck-firmware-path.patch
-    ./patches/udev-program.patch
+    ./patches/fastrpc-queue-monitor.patch
+    (fetchpatch {
+      name = "fastrpc-firmware-base-dir.patch";
+      url = "https://github.com/qualcomm/fastrpc/pull/443.patch";
+      hash = "sha256-pSjDUDMlPmRlhLPxYS4t0JgK9u14bmJPcgiI8ckCcGM=";
+    })
+    (fetchpatch {
+      name = "fastrpc-udev-rules-escaping.patch";
+      url = "https://github.com/qualcomm/fastrpc/pull/441.patch";
+      hash = "sha256-/l5sFYZgl3EbzWsWt6/eahWKvk5gSKGGmCPLzC8BgDM=";
+    })
   ];
 
   nativeBuildInputs = [
@@ -67,6 +78,7 @@ stdenv.mkDerivation (finalAttrs: {
     "--with-udevrulesdir=${placeholder "out"}/lib/udev/rules.d"
     "--with-sysusersdir=${placeholder "out"}/lib/sysusers.d"
     "--with-config-base-dir=/run/current-system/sw/share/qcom"
+    "--with-firmware-base-dir=${zenbook-ux3607oa-firmware}/lib/firmware"
     "--includedir=${placeholder "dev"}/include"
   ];
 
