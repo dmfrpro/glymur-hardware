@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: MIT
+
+Allow CDSP VPP to use a system QAIC installation.
+
+The bundled QAIC fallback remains the default. System mode uses the qaic
+executable from PATH and its separately installed IDL headers, so packagers
+do not need to provide a Haskell toolchain or copy the QAIC source tree.
+
+--- a/meson.build
++++ b/meson.build
+@@ -25,6 +25,7 @@
+ vpp_args = []
+ vpp_dependencies = []
+ cdsp_option = get_option('cdsp_vpp')
++qaic_option = get_option('qaic')
+ have_cdsp_vpp = false
+ if not cdsp_option.disabled()
+   supported_build = build_machine.system() == 'linux' and build_machine.cpu_family() == 'aarch64'
+@@ -32,7 +33,11 @@
+     error('cdsp_vpp requires a Linux ARM64 build machine (Open Access 19.0.02)')
+   endif
+   if supported_build
+-    have_cdsp_vpp = find_program('ghc', native: true, required: cdsp_option).found()
++    if qaic_option == 'system'
++      have_cdsp_vpp = find_program('qaic', native: true, required: cdsp_option).found()
++    else
++      have_cdsp_vpp = find_program('ghc', native: true, required: cdsp_option).found()
++    endif
+   endif
+ endif
+ if have_cdsp_vpp
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -2,6 +2,8 @@
+ option('cdsp_vpp', type: 'feature', value: 'enabled', description: 'Hardware-accelerated video processing on CDSP')
+ option('vulkan_vpp', type: 'feature', value: 'auto', description: 'Hardware-accelerated video processing with Vulkan')
+ option('vpp_backend', type: 'combo', choices: ['auto', 'cdsp', 'vulkan'], value: 'auto', description: 'Default backend for video processing')
++option('qaic', type: 'combo', choices: ['system', 'bundled'], value: 'bundled', description: 'QAIC compiler for CDSP VPP')
++option('qaic_idl_dir', type: 'string', value: '/usr/share/qaic/idl', description: 'System QAIC IDL headers')
+ option('fastrpc', type: 'combo', choices: ['auto', 'system', 'bundled'], value: 'auto', description: 'FastRPC client for CDSP VPP')
+ option('fastrpc_include_dir', type: 'string', value: '/usr/include/fastrpc', description: 'System FastRPC headers')
+ option('cdsp_firmware_dir', type: 'string', value: 'lib/dsp/cdsp/qcom-va-driver', description: 'Install directory for the CDSP VPP skeleton')
+--- a/src/cdsp/meson.build
++++ b/src/cdsp/meson.build
+@@ -4,9 +4,17 @@
+   error('cdsp_vpp requires a Linux ARM64 build machine (Open Access 19.0.02)')
+ endif
+ python = import('python').find_installation()
+-qaic_project = subproject('qaic')
+-qaic = qaic_project.get_variable('qaic')
+-qaic_idl_dir = qaic_project.get_variable('qaic_idl_dir')
++if get_option('qaic') == 'system'
++  qaic = find_program('qaic', native: true)
++  qaic_idl_dir = get_option('qaic_idl_dir')
++  if not import('fs').is_dir(qaic_idl_dir)
++    error('System QAIC IDL directory does not exist: ' + qaic_idl_dir)
++  endif
++else
++  qaic_project = subproject('qaic')
++  qaic = qaic_project.get_variable('qaic')
++  qaic_idl_dir = qaic_project.get_variable('qaic_idl_dir')
++endif
+ hexagon = subproject('hexagon').get_variable('hexagon_tools')
+ 
+ cc = meson.get_compiler('c')

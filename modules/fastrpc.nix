@@ -76,7 +76,7 @@ in
       default = [ ];
       apply = lib.unique;
       example = lib.literalExpression "[ pkgs.zenbook-ux3607oa-hexagon-dsp ]";
-      description = "Packages whose lib/dsp directories are searched by FastRPC listeners.";
+      description = "Packages whose lib/dsp directories are searched by FastRPC clients and listeners.";
     };
 
     machineName = lib.mkOption {
@@ -103,7 +103,13 @@ in
     services.udev.packages = [ cfg.package ];
     systemd.packages = [ cfg.package ];
 
-    environment.sessionVariables.FASTRPC_FIRMWARE_PATH = lib.mkDefault "${pkgs.zenbook-ux3607oa-firmware}/lib/firmware";
+    environment.sessionVariables = {
+      FASTRPC_FIRMWARE_PATH = lib.mkDefault "${pkgs.zenbook-ux3607oa-firmware}/lib/firmware";
+    }
+    // lib.optionalAttrs (cfg.dspPackages != [ ]) {
+      ADSP_LIBRARY_PATH = lib.mkDefault dspLibraryPath;
+      DSP_LIBRARY_PATH = lib.mkDefault dspLibraryPath;
+    };
 
     environment.systemPackages = [
       cfg.package

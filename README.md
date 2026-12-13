@@ -57,7 +57,14 @@ Enable the experimental Qualcomm Iris VA-API driver in your NixOS configuration:
 hardware.asus-zenbook-a16.videoAcceleration.enable = true;
 ```
 
-This registers `qcom-va-driver` with the graphics driver lookup path and enables GStreamer's VA elements. Codec availability depends on the Iris firmware. CDSP video processing is disabled; GPU copy and Vulkan video processing are included.
+This registers `qcom-va-driver` with the graphics driver lookup path and enables
+GStreamer's VA elements. Codec availability depends on the Iris firmware. CDSP,
+GPU copy, and Vulkan video processing are included. Enabling video acceleration
+also configures the CDSP FastRPC listener with the firmware-matched ASUS payload.
+
+The default `IRIS_VAAPI_VPP=auto` prefers CDSP for geometry and conversion and
+Vulkan for overlays. Set `IRIS_VAAPI_VPP=vulkan` to use only Vulkan, or
+`IRIS_VAAPI_VPP=cdsp` to require CDSP.
 
 ## Credits
 

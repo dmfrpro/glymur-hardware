@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: MIT
+
+Count persistent VPP mappings by DMA-buf identity in the scaling test.
+
+FastRPC may map and unmap a temporary DMA-buf while loading the VPP skeleton.
+Count only FASTRPC_MAP_STATIC mappings as surface maps and match their unmaps
+by device and inode, keeping temporary loader activity out of the exact mapping
+lifetime assertions. This also covers outputs exported only after their first
+frame.
+
+--- a/tests/vpp/scaling.cpp
++++ b/tests/vpp/scaling.cpp
+@@ -41,6 +41,24 @@
+     return a >= 0 && b >= 0 && !fstat(a, &x) && !fstat(b, &y) && x.st_dev == y.st_dev &&
+            x.st_ino == y.st_ino;
+ }
++#ifndef VPP_NO_CDSP
++struct SurfaceBuffer {
++    dev_t dev;
++    ino_t ino;
++};
++static std::vector<SurfaceBuffer> surface_buffers;
++static bool surface_fd(int fd, bool add) {
++    struct stat st{};
++    if (fd < 0 || fstat(fd, &st))
++        return false;
++    for (const auto &buffer : surface_buffers)
++        if (buffer.dev == st.st_dev && buffer.ino == st.st_ino)
++            return true;
++    if (add)
++        surface_buffers.push_back({st.st_dev, st.st_ino});
++    return add;
++}
++#endif
+ extern "C" VkResult vkAllocateMemory(VkDevice device, const VkMemoryAllocateInfo *info,
+                                      const VkAllocationCallbacks *callbacks,
+                                      VkDeviceMemory *memory) {
+@@ -80,10 +98,18 @@
+ #endif
+     int result = real(fd, request, arg);
+ #ifndef VPP_NO_CDSP
+-    if (!result && request == FASTRPC_IOCTL_MEM_MAP)
+-        ++maps;
+-    if (!result && request == FASTRPC_IOCTL_MEM_UNMAP)
+-        ++unmaps;
++    if (!result && request == FASTRPC_IOCTL_MEM_MAP && arg) {
++        auto *map = static_cast<fastrpc_mem_map *>(arg);
++        if (map->flags == FASTRPC_MAP_STATIC) {
++            surface_fd(map->fd, true);
++            ++maps;
++        }
++    }
++    if (!result && request == FASTRPC_IOCTL_MEM_UNMAP && arg) {
++        auto *unmap = static_cast<fastrpc_mem_unmap *>(arg);
++        if (surface_fd(unmap->fd, false))
++            ++unmaps;
++    }
+ #endif
+     if (!result && both)
+         ++direct_calls;
