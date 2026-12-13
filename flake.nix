@@ -71,6 +71,7 @@
           debugcc
           fastrpc
           libqcnpuperf
+          qaic
           qca-swiss-army-knife
           qcom-va-driver
           zenbook-ux3607oa-hexagon-dsp
