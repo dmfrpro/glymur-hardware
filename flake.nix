@@ -71,6 +71,7 @@
           debugcc
           fastrpc
           libqcnpuperf
+          mink-idl-compiler
           qaic
           qca-swiss-army-knife
           qcom-va-driver
