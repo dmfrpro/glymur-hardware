@@ -36,14 +36,12 @@ Enable the FastRPC listeners and firmware-matched CDSP libraries:
   services.fastrpc = {
     enable = true;
     dspPackages = [ pkgs.zenbook-ux3607oa-hexagon-dsp ];
-    machineName = "ASUS Zenbook A16 (UX3607OA)";
-    domains = [ "cdsp" ];
+    machineName = "ASUS Zenbook A16 (UX3607OA)"; # /sys/firmware/devicetree/base.model
   };
+
+  users.users.your-user.extraGroups = [ "fastrpc" ];
 }
 ```
-
-All normal users receive FastRPC and system DMA heap access automatically.
-To grant access to a service account, add `services.fastrpc.users = [ "your-service-user" ];`.
 
 Udev starts the root listeners when their DSP devices appear. They provide DSP
 exception logging and host-side services; dynamic-PD workloads can also use

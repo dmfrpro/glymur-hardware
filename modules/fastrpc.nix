@@ -64,13 +64,6 @@ in
       description = "FastRPC package providing libraries, listeners, and device rules.";
     };
 
-    users = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      example = [ "your-service-user" ];
-      description = "Additional users allowed to access FastRPC devices and the system DMA heap.";
-    };
-
     dspPackages = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       default = [ ];
@@ -96,17 +89,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    users.groups.fastrpc.members = lib.unique (
-      cfg.users ++ lib.attrNames (lib.filterAttrs (_: user: user.isNormalUser) config.users.users)
-    );
+    users.groups.fastrpc = { };
 
     services.udev.packages = [ cfg.package ];
     systemd.packages = [ cfg.package ];
 
-    environment.sessionVariables = {
-      FASTRPC_FIRMWARE_PATH = lib.mkDefault "${pkgs.zenbook-ux3607oa-firmware}/lib/firmware";
-    }
-    // lib.optionalAttrs (cfg.dspPackages != [ ]) {
+    environment.sessionVariables = lib.optionalAttrs (cfg.dspPackages != [ ]) {
       ADSP_LIBRARY_PATH = lib.mkDefault dspLibraryPath;
       DSP_LIBRARY_PATH = lib.mkDefault dspLibraryPath;
     };
