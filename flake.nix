@@ -75,6 +75,7 @@
           qaic
           qca-swiss-army-knife
           qcom-va-driver
+          quic-teec
           zenbook-ux3607oa-hexagon-dsp
           zenbook-ux3607oa-soc-package
           zenbook-ux3607oa-oem-firmware
