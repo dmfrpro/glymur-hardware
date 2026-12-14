@@ -9,6 +9,7 @@
     ./firmware.nix
     ./initrd.nix
     ./kernel.nix
+    ./minkipc.nix
     ./misc.nix
     ./power.nix
     ./video.nix

@@ -49,6 +49,18 @@ Udev starts the root listeners when their DSP devices appear. They provide DSP
 exception logging and host-side services; dynamic-PD workloads can also use
 FastRPC directly without them.
 
+## Optional QTEE
+
+Enable the Qualcomm QTEE clients, supplicant, and listeners:
+
+```nix
+{
+  services.minkipc.enable = true;
+
+  users.users.your-user.extraGroups = [ "qcomtee" ];
+}
+```
+
 ## Optional video acceleration
 
 Enable the experimental Qualcomm Iris VA-API driver in your NixOS configuration:
