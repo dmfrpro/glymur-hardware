@@ -72,6 +72,7 @@
           fastrpc
           libqcnpuperf
           mink-idl-compiler
+          minkipc
           qaic
           qca-swiss-army-knife
           qcom-va-driver
