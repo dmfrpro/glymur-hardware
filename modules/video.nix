@@ -33,12 +33,8 @@ in
     services.fastrpc = {
       enable = true;
       package = lib.mkDefault cfg.package.fastrpc;
-      dspPackages = [
-        cfg.package
-        pkgs.zenbook-ux3607oa-hexagon-dsp
-      ];
-      machineName = "ASUS Zenbook A16 (UX3607OA)";
-      domains = [ "cdsp" ];
+      extraDspPackages.cdsp = [ cfg.package ];
+      rootDaemons = [ "cdsp" ];
     };
   };
 }

@@ -33,5 +33,5 @@ runCommand "zenbook-ux3607oa-hexagon-dsp-00304"
       CDSP/libc++.so.1 \
       CDSP/libc++abi.so.1 \
       CDSP/libsysmonquery_skel.so \
-      -t "$out/lib/dsp"
+      -t "$out/lib/dsp/cdsp"
   ''

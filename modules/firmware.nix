@@ -3,6 +3,8 @@
 
 { lib, pkgs, ... }:
 {
+  services.fastrpc.boardPackage = lib.mkDefault pkgs.zenbook-ux3607oa-hexagon-dsp;
+
   hardware.enableRedistributableFirmware = true;
   hardware.firmware = lib.mkBefore [ pkgs.zenbook-ux3607oa-firmware ];
 

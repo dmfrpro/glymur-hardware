@@ -28,24 +28,23 @@ Add the flake input:
 
 ## FastRPC
 
-Enable the FastRPC listeners and firmware-matched CDSP libraries:
+Enable FastRPC and its CDSP root listener:
 
 ```nix
-{ pkgs, ... }:
 {
   services.fastrpc = {
     enable = true;
-    dspPackages = [ pkgs.zenbook-ux3607oa-hexagon-dsp ];
-    machineName = "ASUS Zenbook A16 (UX3607OA)"; # /sys/firmware/devicetree/base.model
+    rootDaemons = [ "cdsp" ];
   };
 
   users.users.your-user.extraGroups = [ "fastrpc" ];
 }
 ```
 
-Udev starts the root listeners when their DSP devices appear. They provide DSP
-exception logging and host-side services; dynamic-PD workloads can also use
-FastRPC directly without them.
+The hardware profile selects the firmware-matched ASUS board package. FastRPC
+reads the machine model from the selected device tree and generates its YAML
+configuration automatically. Selected listeners start when their DSP devices
+appear; dynamic-PD workloads can also use FastRPC directly without them.
 
 ## Optional QTEE
 
@@ -80,3 +79,5 @@ Vulkan for overlays. Set `IRIS_VAAPI_VPP=vulkan` to use only Vulkan, or
 
 - [FixItFoundry/zenbook-a16-linux](https://github.com/FixItFoundry/zenbook-a16-linux)
 - [omacom/omarchy-pkgs](https://github.com/omacom/omarchy-pkgs)
+- [burk3/glymur-flake](https://github.com/burk3/glymur-flake)
+- [code.srx.digital/srx-nixos-hardware](https://code.srx.digital/srx/srx-nixos-hardware)
