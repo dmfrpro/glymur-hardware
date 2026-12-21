@@ -11,7 +11,8 @@
   acl,
   libbsd,
   libyaml,
-  zenbook-ux3607oa-firmware,
+  runCommandCC,
+  udevCheckHook,
   nix-update-script,
 }:
 
@@ -47,6 +48,7 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     autoreconfHook
     pkg-config
+    udevCheckHook
   ];
 
   buildInputs = [
@@ -72,34 +74,67 @@ stdenv.mkDerivation (finalAttrs: {
     "--with-udevrulesdir=${placeholder "out"}/lib/udev/rules.d"
     "--with-sysusersdir=${placeholder "out"}/lib/sysusers.d"
     "--with-config-base-dir=/etc/qcom"
-    "--with-firmware-base-dir=${zenbook-ux3607oa-firmware}/lib/firmware"
-    "--includedir=${placeholder "dev"}/include"
+    "--with-firmware-base-dir=/run/current-system/firmware"
   ];
 
   enableParallelBuilding = true;
 
-  # The installed test fixtures contain Hexagon ELFs alongside host binaries.
-  dontPatchELF = true;
-  dontStrip = true;
+  # Install the Hexagon test payloads after host ELF fixups. They have no
+  # section headers and cannot be processed by patchelf.
+  installFlags = [ "nobase_dist_testdsp_DATA=" ];
 
-  doCheck = true;
-
-  # The daemons and tools dlopen listener and RPC libraries without direct
-  # DT_NEEDED entries, so keep $out/lib in RUNPATH.
   postFixup = ''
-    for bin in adsprpcd cdsprpcd sdsprpcd gdsprpcd fastrpc_test fastrpc-healthcheck; do
-      patchelf --add-rpath "$out/lib" "$out/bin/$bin"
-    done
+    make -C test install-nobase_dist_testdspDATA
+
+    # Daemons and tools dlopen listeners and test plugins without direct
+    # DT_NEEDED entries, so keep $out/lib in RUNPATH.
+    patchelf --add-rpath "$out/lib" \
+      "$out"/bin/*dsprpcd \
+      "$out/bin/fastrpc_test" \
+      "$out/bin/fastrpc-healthcheck" \
+      "$out"/lib/fastrpc_test/*.so
   '';
 
-  passthru.updateScript = nix-update-script { };
+  doCheck = true;
+  doInstallCheck = true;
+
+  passthru = {
+    tests.consumer =
+      runCommandCC "fastrpc-consumer"
+        {
+          buildInputs = [ finalAttrs.finalPackage ];
+          strictDeps = true;
+        }
+        ''
+          cat > test.c <<'EOF'
+          #include <fastrpc/remote.h>
+          #include <fastrpc/rpcmem.h>
+
+          int main(void) {
+            // Ordinary stack memory has no DMA buffer file descriptor.
+            int local;
+            return rpcmem_to_fd(&local) != -1;
+          }
+          EOF
+          for lib in adsprpc cdsprpc sdsprpc; do
+            $CC test.c -l"$lib" -o test
+            ${lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) "./test"}
+          done
+          touch "$out"
+        '';
+    updateScript = nix-update-script { };
+  };
 
   meta = {
-    description = "Qualcomm FastRPC userspace libraries and DSP listeners";
+    description = "Qualcomm FastRPC libraries, DSP RPC daemons, and tools for Hexagon DSPs";
     homepage = "https://github.com/qualcomm/fastrpc";
     changelog = "https://github.com/qualcomm/fastrpc/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.bsd3;
-    platforms = lib.platforms.linux;
+    sourceProvenance = with lib.sourceTypes; [
+      fromSource
+      binaryNativeCode # AArch64 and Hexagon test libraries
+    ];
+    platforms = [ "aarch64-linux" ];
     mainProgram = "fastrpc-healthcheck";
   };
 })

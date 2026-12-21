@@ -10,7 +10,7 @@
     let
       system = "aarch64-linux";
       overlay =
-        _final: prev:
+        final: prev:
         let
           packages = prev.lib.packagesFromDirectoryRecursive {
             inherit (prev) callPackage;
@@ -19,6 +19,15 @@
         in
         packages
         // {
+          hexagon-llvm = {
+            cc = final.hexagon-qurt-runtimes.cc;
+          };
+          qcom-va-driver-llvm = final.callPackage ./packages/qcom-va-driver/package.nix {
+            hexagonCc = final.hexagon-llvm.cc;
+          };
+          qcom-va-driver-open-access = final.callPackage ./packages/qcom-va-driver/package.nix {
+            hexagonCc = final.hexagon-bin.cc;
+          };
           alsa-ucm-conf = prev.callPackage ./packages/alsa-ucm-conf/package.nix {
             inherit (prev) alsa-ucm-conf fetchFromGitHub;
           };
@@ -42,6 +51,7 @@
           pkg:
           builtins.elem (nixpkgs.lib.getName pkg) [
             "linux-firmware"
+            "hexagon-bin"
             "zenbook-ux3607oa-oem-firmware"
             "zenbook-ux3607oa-hexagon-dsp"
             "zenbook-ux3607oa-firmware"
@@ -70,11 +80,16 @@
           audioreach-topology
           debugcc
           fastrpc
+          hexagon-bin
+          hexagon-qurt-runtimes
+          hexagon-tools
           libqcnpuperf
           mink-idl-compiler
           minkipc
           qca-swiss-army-knife
           qcom-va-driver
+          qcom-va-driver-llvm
+          qcom-va-driver-open-access
           quic-teec
           zenbook-ux3607oa-hexagon-dsp
           zenbook-ux3607oa-soc-package

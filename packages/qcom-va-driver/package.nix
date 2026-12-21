@@ -5,15 +5,37 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  fetchurl,
-  autoPatchelfHook,
-  patchelf,
   meson,
   ninja,
   pkg-config,
   python3,
+  llvmPackages_23,
   fastrpc,
   qaic,
+  hexagon-tools,
+  hexagonCc ? {
+    cc = "${llvmPackages_23.clang-unwrapped}/bin/clang";
+    cxx = null;
+    targetTriple = "hexagon-unknown-none-elf";
+    sysroot = "${hexagon-tools}/target/hexagon";
+    includeDir = "${hexagon-tools}/target/hexagon/include";
+    libDir = "${hexagon-tools}/target/hexagon/lib";
+    cstdlib = null;
+    multilibDir = arch: "lib/${arch}/G0/pic";
+    extraCompileFlags = [ ];
+    extraLinkFlags = [
+      "--ld-path=${llvmPackages_23.lld}/bin/ld.lld"
+      "-nostdlib"
+      "-lclang_rt.builtins"
+      "-Wl,-z,norelro"
+      "-Wl,-z,separate-loadable-segments"
+      "-Wl,-z,max-page-size=4096"
+      "-Wl,--no-rosegment"
+      "-Wl,--hash-style=sysv"
+    ];
+    hasCxx = false;
+    hexagonSdk = null;
+  },
   glslang,
   libva,
   libdrm,
@@ -21,21 +43,12 @@
   libgbm,
   vulkan-headers,
   vulkan-loader,
-  ncurses,
-  zlib,
   ffmpeg-headless,
   gst_all_1,
   nix-update-script,
   withHardwareTests ? false,
 }:
 
-let
-  hexagon-open-access = fetchurl {
-    name = "Hexagon_open_access.Core.19.0.02.Linux-ARM64.tar.gz";
-    url = "https://softwarecenter.qualcomm.com/api/download/software/tools/Hexagon_open_access/Linux/ARM64/Debian/19.0.02/Hexagon_open_access.Core.19.0.02.Linux-ARM64.tar.gz";
-    hash = "sha256-gvSdjn55QC62/XHyAh6HFPFfxlZCNN6XPa8OSpYs6e0=";
-  };
-in
 stdenv.mkDerivation (finalAttrs: {
   pname = "qcom-va-driver";
   version = "1.2.0";
@@ -49,6 +62,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   patches = [
     ./patches/system-qaic.patch
+    ./patches/system-hexagon-meson.patch
+    ./patches/system-hexagon-build-dsp.patch
+    ./patches/picolibc-malloc.patch
   ]
   ++ lib.optionals withHardwareTests [
     ./patches/fastrpc-test-init-mappings.patch
@@ -58,8 +74,6 @@ stdenv.mkDerivation (finalAttrs: {
   strictDeps = true;
 
   nativeBuildInputs = [
-    autoPatchelfHook
-    patchelf
     meson
     ninja
     pkg-config
@@ -70,8 +84,6 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildInputs = [
     fastrpc
-    ncurses
-    zlib
     libva
     libdrm
     libglvnd
@@ -84,36 +96,56 @@ stdenv.mkDerivation (finalAttrs: {
     gst_all_1.gst-plugins-base
   ];
 
-  postPatch = ''
-    mkdir -p subprojects/packagecache
-    ln -s ${hexagon-open-access} subprojects/packagecache/Hexagon_open_access.Core.19.0.02.Linux-ARM64.tar.gz
-  '';
-
-  postConfigure = ''
-    ln -s libedit.so.0.0.72 ../subprojects/hexagon-open-access-19.0.02/Tools/lib/libedit.so.2
-    autoPatchelf --no-recurse \
-      ../subprojects/hexagon-open-access-19.0.02/Tools/bin \
-      ../subprojects/hexagon-open-access-19.0.02/Tools/lib
-    patchelf --set-interpreter ${stdenv.cc.libc}/lib/ld-linux-aarch64.so.1 \
-      ../subprojects/hexagon-open-access-19.0.02/Tools/bin/clang-19
-    ../subprojects/hexagon-open-access-19.0.02/Tools/bin/hexagon-clang --version
-  '';
-
   mesonFlags = [
     "-Dgpu_copy=enabled"
     "-Dcdsp_vpp=enabled"
     "-Dqaic=system"
     "-Dqaic_idl_dir=${qaic}/share/qaic/idl"
+    "-Dhexagon=system"
+    "-Dhexagon_cc=${hexagonCc.cc}"
+    "-Dhexagon_target=${hexagonCc.targetTriple}"
+    "-Dhexagon_include_dir=${hexagonCc.includeDir}"
+    "-Dhexagon_lib_dir=${hexagonCc.libDir}"
+    "-Dhexagon_multilib_dir=${lib.removePrefix "lib/" (hexagonCc.multilibDir "@ARCH@")}"
+    "-Dhexagon_compile_flags=${lib.concatStringsSep ";" hexagonCc.extraCompileFlags}"
+    "-Dhexagon_link_flags=${lib.concatStringsSep ";" hexagonCc.extraLinkFlags}"
     "-Dfastrpc=system"
     "-Dfastrpc_include_dir=${fastrpc.dev}/include/fastrpc"
     "-Dvulkan_vpp=enabled"
     "-Dtests=${lib.boolToString withHardwareTests}"
+  ]
+  ++ lib.optionals (hexagonCc.cstdlib != null) [
+    "-Dhexagon_cstdlib=${hexagonCc.cstdlib}"
   ];
+
+  postCheck = ''
+    for arch in v68 v69 v73 v75 v79 v81; do
+      skeleton="src/cdsp/vpp_''${arch}_skel.so"
+      ${llvmPackages_23.llvm}/bin/llvm-readelf -h "$skeleton" | grep -q 'Machine:.*Qualcomm Hexagon'
+      ${llvmPackages_23.llvm}/bin/llvm-readelf -h "$skeleton" | grep -q "Flags:.*0x''${arch#v}"
+      ${llvmPackages_23.llvm}/bin/llvm-readelf -d "$skeleton" | grep -q "Library soname: \[vpp_''${arch}_skel.so\]"
+
+      undefined=$(${llvmPackages_23.llvm}/bin/llvm-nm -u "$skeleton")
+      for symbol in __wrap_malloc __wrap_calloc __wrap_free __wrap_memalign; do
+        grep -q " U $symbol$" <<<"$undefined"
+      done
+      if grep -Eq ' U (malloc|calloc|free|realloc|memalign)$' <<<"$undefined"; then
+        echo "Unwrapped allocation reference in $skeleton" >&2
+        exit 1
+      fi
+    done
+  '';
+
+  postFixup = ''
+    for skeleton in "$out"/lib/dsp/cdsp/qcom-va-driver/*.so; do
+      ${llvmPackages_23.llvm}/bin/llvm-objcopy --remove-section=.comment "$skeleton"
+    done
+  '';
 
   doCheck = true;
 
   passthru = {
-    inherit fastrpc;
+    inherit fastrpc hexagonCc;
     updateScript = nix-update-script { };
   };
 

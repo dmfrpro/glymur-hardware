@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 dmfrpro
+# SPDX-License-Identifier: MIT
+
+Accept an external Hexagon compiler and runtime in build-dsp.py.
+
+Use the compiler path, target triple, include/library directories, optional C
+library selection, and semicolon-separated provider flags supplied by Meson.
+Keep the common CDSP shared-library and symbol-wrapping policy in this helper.
+
+--- a/src/cdsp/build-dsp.py
++++ b/src/cdsp/build-dsp.py
+@@ -9,12 +9,17 @@
+ arch = sys.argv[1]
+ if arch not in ('v68', 'v69', 'v73', 'v75', 'v79', 'v81'):
+     raise SystemExit('Unsupported DSP architecture: ' + arch)
+-tools, rpc_include_dir, generated, source, output = map(Path, sys.argv[2:])
+-cc = tools / 'bin/hexagon-clang'
++cc = Path(sys.argv[2])
++target = sys.argv[3]
++cstdlib = sys.argv[4]
++extra_compile_flags = [flag for flag in sys.argv[5].split(';') if flag]
++extra_link_flags = [flag for flag in sys.argv[6].split(';') if flag]
++include_dir, lib_dir, rpc_include_dir, generated, source, output = map(Path, sys.argv[7:])
++cstdlib_flags = ['--cstdlib=' + cstdlib] if cstdlib else []
+ resource = subprocess.check_output([str(cc), '--no-default-config', '-print-resource-dir'], text=True).strip()
+-flags = ['--no-default-config', '--target=hexagon', '-m' + arch, '-mhvx=' + arch, '-mhvx-length=128B',
+-         '-O3', '-fshort-enums', '-G0', '-fPIC', '-fno-stack-protector', '-Wall', '-Werror', '-nostdinc',
+-         '-isystem', resource + '/include', '-isystem', str(tools / 'target/hexagon/include'),
++flags = ['--no-default-config', '--target=' + target, '-m' + arch, '-mhvx=' + arch,
++         '-mhvx-length=128B', '-O3', '-fshort-enums', '-G0', '-fPIC', '-fno-stack-protector',
++         '-Wall', '-Werror', '-nostdinc', '-isystem', resource + '/include', '-isystem', str(include_dir),
+-         '-I' + str(rpc_include_dir), '-I' + str(generated), '-I' + str(source)]
++         '-I' + str(rpc_include_dir), '-I' + str(generated), '-I' + str(source)] + cstdlib_flags + extra_compile_flags
+ objects = []
+ object_dir = output.parent / arch
+@@ -31,7 +31,8 @@
+     obj = object_dir / (src.stem + '.o')
+     subprocess.run([str(cc), *flags, '-c', str(src), '-o', str(obj)], check=True)
+     objects.append(str(obj))
+-subprocess.run([str(cc), '--no-default-config', '-m' + arch, '-shared', '-G0', '-Wl,-Bsymbolic',
+-                '-Wl,-soname,' + output.name,
++subprocess.run([str(cc), '--no-default-config', '--target=' + target, *cstdlib_flags, '-m' + arch,
++                '-shared', '-G0', '-L' + str(lib_dir), '-Wl,-Bsymbolic',
++                '-Wl,-soname,' + output.name,
+                 *['-Wl,--wrap=' + name for name in ['malloc', 'calloc', 'free', 'realloc', 'memalign']],
+-                *objects, '-o', str(output)], check=True)
++                *objects, *extra_link_flags, '-o', str(output)], check=True)
