@@ -43,6 +43,11 @@ stdenv.mkDerivation (finalAttrs: {
       url = "https://github.com/qualcomm/fastrpc/pull/443.patch";
       hash = "sha256-pSjDUDMlPmRlhLPxYS4t0JgK9u14bmJPcgiI8ckCcGM=";
     })
+    (fetchpatch {
+      name = "fastrpc-fork-watcher-owner.patch";
+      url = "https://github.com/qualcomm/fastrpc/commit/ea74cf4b1551e8182e5b13ea34acde81494ec0e4.patch";
+      hash = "sha256-+l+Xxnx2313xZjtUHsnQKEGTdw1pfk+XU+qyyCxsoVA=";
+    })
   ];
 
   nativeBuildInputs = [

@@ -66,10 +66,7 @@ stdenv.mkDerivation (finalAttrs: {
     ./patches/system-hexagon-build-dsp.patch
     ./patches/picolibc-malloc.patch
   ]
-  ++ lib.optionals withHardwareTests [
-    ./patches/fastrpc-test-init-mappings.patch
-    ./patches/fastrpc-test-exit.patch
-  ];
+  ++ lib.optionals withHardwareTests [ ./patches/fastrpc-test-init-mappings.patch ];
 
   strictDeps = true;
 
