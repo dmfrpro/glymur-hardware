@@ -5,6 +5,7 @@
   lib,
   stdenv,
   fetchFromGitHub,
+  fetchpatch,
   meson,
   ninja,
   pkg-config,
@@ -61,12 +62,19 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   patches = [
-    ./patches/system-qaic.patch
-    ./patches/system-hexagon-meson.patch
-    ./patches/system-hexagon-build-dsp.patch
-    ./patches/picolibc-malloc.patch
+    (fetchpatch {
+      name = "qcom-va-driver-system-toolchain.patch";
+      url = "https://github.com/radxa-pkg/qcom-va-driver/pull/17.patch";
+      hash = "sha256-sjqqwIcfulZ++fEnbl+MhpIa6gRPp+n8953C09JZwPY=";
+    })
   ]
-  ++ lib.optionals withHardwareTests [ ./patches/fastrpc-test-init-mappings.patch ];
+  ++ lib.optionals withHardwareTests [
+    (fetchpatch {
+      name = "qcom-va-driver-live-fastrpc-mappings.patch";
+      url = "https://github.com/radxa-pkg/qcom-va-driver/pull/18.patch";
+      hash = "sha256-QQNJstvuveaGAH2qRF/y2hakNlTWK/UmdDwhNvq2r1A=";
+    })
+  ];
 
   strictDeps = true;
 
